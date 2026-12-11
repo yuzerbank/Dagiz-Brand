@@ -15,13 +15,20 @@ body{background:#fff;color:var(--blk);font-family:Inter,system-ui,sans-serif}
 .pill{padding:7px 14px;border-radius:999px;font-size:12px;font-weight:800;background:#f1f1f1;white-space:nowrap}
 .pill.on{background:var(--blk);color:var(--lime)}
 
-.h3d{position:relative;width:100%;height:100%;perspective:900px;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.h3d:active{cursor:grabbing}
-.h3d-floor{position:absolute;left:50%;bottom:14%;width:64%;height:8%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(0,0,0,.5),rgba(0,0,0,0) 70%);pointer-events:none}
-.h3d-it{position:absolute;left:50%;top:46%;width:52%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;will-change:transform,opacity;cursor:pointer;color:#0A0A0A}
-.h3d-it img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 14px rgba(0,0,0,.42));pointer-events:none;-webkit-user-drag:none}
-.h3d-it .ico{font-size:96px;line-height:1;filter:drop-shadow(0 14px 10px rgba(0,0,0,.35))}
-.h3d-it .ico svg{width:1em;height:1em}
+.sh{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 62% 34%,#27321a 0%,#121212 46%,#050505 100%);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;color:#fff}
+.sh:active{cursor:grabbing}
+.sh-ghost{position:absolute;left:50%;top:15%;transform:translateX(-50%);font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;font-size:min(36vw,190px);line-height:1;letter-spacing:-.05em;color:rgba(255,255,255,.055);white-space:nowrap;pointer-events:none}
+.sh-glow{position:absolute;left:50%;top:42%;width:86%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(197,255,0,.30),rgba(197,255,0,0) 62%);pointer-events:none}
+.sh-stage{position:absolute;left:0;right:0;top:6%;height:62%;display:flex;align-items:center;justify-content:center;perspective:900px}
+.sh-main{width:86%;max-height:100%;object-fit:contain;filter:drop-shadow(0 30px 22px rgba(0,0,0,.7));will-change:transform,opacity;cursor:pointer;-webkit-user-drag:none}
+.sh-ico{display:none;font-size:150px;line-height:1;color:#C5FF00;filter:drop-shadow(0 24px 18px rgba(0,0,0,.6));will-change:transform,opacity;cursor:pointer}
+.sh-ico svg{width:1em;height:1em}
+.sh-floor{position:absolute;left:50%;top:70%;width:60%;height:5%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(197,255,0,.38),rgba(0,0,0,0) 70%);pointer-events:none}
+.sh-thumbs{position:absolute;left:0;right:0;bottom:4.5%;display:flex;gap:8px;justify-content:center;padding:0 10px}
+.sh-th{width:50px;height:50px;border-radius:14px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);padding:5px;display:flex;align-items:center;justify-content:center;color:#C5FF00;transition:border-color .2s,background .2s}
+.sh-th.on{border-color:#C5FF00;background:rgba(197,255,0,.14)}
+.sh-th img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.sh-th svg{width:26px;height:26px}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <link rel="icon" href="/logo.jpg">
 </head>
@@ -119,14 +126,17 @@ ${bl.map(p=>`<div class="rounded-3xl bg-[#F6F7F5] border border-neutral-200 p-4 
 <a aria-label="Chat on Telegram" target="_blank" rel="noopener" href="https://t.me/${esc(S.tg)}?text=${encodeURIComponent('Hello DAGIZ BRANDS I have a question.')}" class="fixed right-4 z-30 w-14 h-14 rounded-full shadow-xl flex items-center justify-center text-2xl" style="background:#C5FF00;bottom:calc(20px + env(safe-area-inset-bottom,0px))">${ic('send',26)}</a>`;
 grid();tick();h3Init()}
 
-/* ---------- 3D rotating hero ---------- */
-const H3={raf:0,angle:0,vel:0,drag:false,moved:false,lastX:0,pause:0,t0:0};
+/* ---------- 3D product showcase (hero) ---------- */
 const CUT=new Map();
+const SH={i:0,rot:0,vel:0,drag:false,moved:false,lastX:0,pause:0,raf:0,sw:0,trans:null,list:[]};
 function hero3d(){
-  const L=[...S.products.filter(p=>p.img),...S.products.filter(p=>!p.img)].slice(0,8);
+  const L=[...S.products.filter(p=>p.img),...S.products.filter(p=>!p.img)].filter(inS).slice(0,5);
   const bg=S.hero||LOGO;
-  if(L.length<3)return `<img src="${bg}" alt="" class="${S.hero?'w-full h-full object-cover':'w-3/4 rounded-2xl'}">`;
-  return `<div class="h3d" id="h3d"><div class="h3d-floor"></div>${L.map((p,i)=>`<div class="h3d-it" data-i="${i}" onclick="h3Open(${p.id})" aria-label="${esc(p.name)}">${p.img?`<img src="${esc(CUT.get(p.img)||p.img)}" data-o="${esc(p.img)}" alt="">`:`<span class="ico">${ICON[p.cat]||ic('bag')}</span>`}</div>`).join("")}</div>`}
+  if(L.length<2)return `<img src="${bg}" alt="" class="${S.hero?'w-full h-full object-cover':'w-3/4 rounded-2xl'}">`;
+  SH.list=L;if(SH.i>=L.length)SH.i=0;
+  return `<div class="sh" id="sh"><div class="sh-ghost">DAGIZ</div><div class="sh-glow"></div><div class="sh-floor"></div>
+  <div class="sh-stage"><img class="sh-main" alt=""><span class="sh-ico"></span></div>
+  <div class="sh-thumbs">${L.map((p,k)=>`<button class="sh-th" aria-label="${esc(p.name)}" onclick="event.stopPropagation();shGo(${k})">${p.img?`<img src="${esc(CUT.get(p.img)&&CUT.get(p.img)!==p.img?CUT.get(p.img):p.img)}" data-o="${esc(p.img)}" alt="">`:(ICON[p.cat]||ic('bag'))}</button>`).join("")}</div></div>`}
 /* removes a plain (white / light) studio background so the product floats; returns null if the photo has no uniform background */
 function cutout(url){
   if(CUT.has(url))return Promise.resolve(CUT.get(url)===url?null:CUT.get(url));
@@ -148,34 +158,37 @@ function cutout(url){
       for(let k=0;k<2;k++){const m=[];for(let i=0;i<w*h;i++){if(a[i*4+3]===0)continue;const cx=i%w,cy=(i/w)|0;if((cx>0&&a[(i-1)*4+3]<255)||(cx<w-1&&a[(i+1)*4+3]<255)||(cy>0&&a[(i-w)*4+3]<255)||(cy<h-1&&a[(i+w)*4+3]<255))m.push(i)}m.forEach(i=>{a[i*4+3]=Math.min(a[i*4+3],k?200:110)})}
       x.putImageData(d,0,0);const u=c.toDataURL('image/png');CUT.set(url,u);res(u)}catch(e){CUT.set(url,url);res(null)}}
     im.src=url})}
-function h3Open(id){if(H3.moved)return;openP(id)}
+function shGo(k){if(SH.go)SH.go(k,true)}
 function h3Init(){
-  cancelAnimationFrame(H3.raf);
-  const box=$('h3d');if(!box)return;
-  box.querySelectorAll('img[data-o]').forEach(im=>{const o=im.dataset.o;if(CUT.get(o)&&CUT.get(o)!==o)return;cutout(o).then(u=>{if(u&&im.isConnected)im.src=u})});
-  const its=[...box.querySelectorAll('.h3d-it')],N=its.length,step=360/N,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const down=e=>{H3.drag=true;H3.moved=false;H3.lastX=e.clientX;H3.vel=0;try{box.setPointerCapture(e.pointerId)}catch(_){}};
-  const move=e=>{if(!H3.drag)return;const dx=e.clientX-H3.lastX;if(Math.abs(dx)>1)H3.moved=true;H3.lastX=e.clientX;H3.angle+=dx*0.45;H3.vel=dx*0.45;H3.pause=performance.now()+1800};
-  const up=()=>{H3.drag=false;setTimeout(()=>{H3.moved=false},60)};
+  cancelAnimationFrame(SH.raf);
+  const box=$('sh');if(!box)return;
+  const L=SH.list,N=L.length,main=box.querySelector('.sh-main'),ico=box.querySelector('.sh-ico'),ths=[...box.querySelectorAll('.sh-th')];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const srcOf=p=>{const c=CUT.get(p.img);return c&&c!==p.img?c:p.img};
+  const show=()=>{const p=L[SH.i];ths.forEach((t,k)=>t.classList.toggle('on',k===SH.i));
+    if(p.img){main.style.display='';ico.style.display='none';main.src=srcOf(p)}else{main.style.display='none';ico.style.display='block';ico.innerHTML=ICON[p.cat]||ic('bag')}};
+  show();
+  L.forEach((p,k)=>{if(!p.img)return;cutout(p.img).then(u=>{if(!u||!box.isConnected)return;const im=ths[k].querySelector('img');if(im)im.src=u;if(k===SH.i&&!SH.trans)main.src=u})});
+  SH.go=(k,user)=>{if(k===SH.i||SH.trans)return;SH.trans={t0:performance.now(),to:k,done:false};SH.sw=performance.now();if(user)SH.pause=performance.now()+6000};
+  const down=e=>{SH.drag=true;SH.moved=false;SH.lastX=e.clientX;SH.vel=0;try{box.setPointerCapture(e.pointerId)}catch(_){}};
+  const move=e=>{if(!SH.drag)return;const dx=e.clientX-SH.lastX;if(Math.abs(dx)>1)SH.moved=true;SH.lastX=e.clientX;SH.rot+=dx*0.6;SH.vel=dx*0.6;SH.pause=performance.now()+4000};
+  const up=()=>{SH.drag=false;setTimeout(()=>{SH.moved=false},60)};
   box.onpointerdown=down;box.onpointermove=move;box.onpointerup=up;box.onpointercancel=up;box.onpointerleave=up;
+  box.onclick=e=>{if(SH.moved||e.target.closest('.sh-th'))return;openP(L[SH.i].id)};
   function frame(t){
-    if(!document.body.contains(box))return;
-    const w=box.clientWidth,R=w*0.40,iw=its[0].offsetWidth;
-    if(!H3.drag){
-      if(Math.abs(H3.vel)>0.02){H3.angle+=H3.vel;H3.vel*=0.94}
-      else if(!reduce&&t>H3.pause)H3.angle+=0.28;
-    }
-    const arr=[];
-    its.forEach((el,i)=>{
-      const th=(H3.angle+i*step)*Math.PI/180,x=Math.sin(th)*R,z=Math.cos(th)*R*0.9,f=(Math.cos(th)+1)/2;
-      el.style.transform=`translate3d(${x-iw/2}px,${-iw*0.55+Math.sin(th*2+t/700)*4}px,${z-R}px) rotateY(${-Math.sin(th)*24}deg) scale(${0.62+0.38*f})`;
-      el.style.opacity=(0.35+0.65*f).toFixed(2);el.style.zIndex=Math.round(f*100);
-    });
-    H3.raf=requestAnimationFrame(frame);
-  }
-  H3.raf=requestAnimationFrame(frame);
+    if(!box.isConnected)return;
+    if(!SH.drag){ if(Math.abs(SH.vel)>0.02){SH.rot+=SH.vel;SH.vel*=0.93} else SH.rot+=(0-SH.rot)*0.035 }
+    if(!reduce&&!SH.trans&&!SH.drag&&t>SH.pause&&t-SH.sw>4200)SH.go((SH.i+1)%N,false);
+    let ta=0,op=1;
+    if(SH.trans){const p=Math.min(1,(t-SH.trans.t0)/650);
+      if(p<.5){ta=-(p*2)*85;op=1-p*2}else{if(!SH.trans.done){SH.i=SH.trans.to;SH.trans.done=true;show()}ta=(1-(p-.5)*2)*85;op=(p-.5)*2}
+      if(p>=1)SH.trans=null}
+    const osc=reduce?0:Math.sin(t/1400)*12,bob=reduce?0:Math.sin(t/900)*6,cur=L[SH.i],tilt=cur&&cur.cat==='Shoes'?-14:-3;
+    const tr=`translateY(${bob}px) rotateZ(${tilt}deg) rotateY(${SH.rot+osc+ta}deg)`;
+    main.style.transform=tr;main.style.opacity=op;ico.style.transform=tr;ico.style.opacity=op;
+    SH.raf=requestAnimationFrame(frame)}
+  SH.raf=requestAnimationFrame(frame);
 }
-
 const go=()=>setTimeout(()=>$('shop').scrollIntoView({behavior:'smooth'}),50);
 function grid(){const l=S.products.filter(p=>(cat==="Saved"?W.includes(p.id):(cat==="All"||p.cat===cat))&&p.name.toLowerCase().includes(q.toLowerCase()));$('car').innerHTML=l.map((p,i)=>card(p,i)).join("")||'<p class="text-neutral-500 py-8 w-full text-center">No products found.</p>'}
 function tick(){let s=Math.max(0,Math.floor((S.flashEnd-Date.now())/1e3));const v={d:s/86400,h:s%86400/3600,m:s%3600/60,s:s%60};for(const k in v){const e=$('t'+k);if(e)e.textContent=String(Math.floor(v[k])).padStart(2,"0")}}
