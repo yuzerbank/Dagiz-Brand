@@ -29,6 +29,16 @@ body{background:#fff;color:var(--blk);font-family:Inter,system-ui,sans-serif}
 @keyframes shine{0%{background-position:150% 0}100%{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.fr-in:after{animation:none}}
 
+
+/* ===== 3D soft logo (hero fallback) ===== */
+.lg3{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;perspective:900px;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+.lg3-glow{position:absolute;left:50%;top:50%;width:80%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(151,217,22,.38),rgba(151,217,22,0) 64%);pointer-events:none;animation:lg3pulse 4.5s ease-in-out infinite}
+.lg3-card{position:relative;width:78%;transform-style:preserve-3d;will-change:transform}
+.lg3-card img{display:block;width:100%;height:auto;border-radius:28px;pointer-events:none;-webkit-user-drag:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);mask-composite:intersect;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(151,217,22,.35))}
+.lg3-shine{position:absolute;inset:0;border-radius:28px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.28) 50%,rgba(255,255,255,0) 62%);background-size:260% 100%;mix-blend-mode:soft-light;animation:shine 4s linear infinite;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%)}
+.lg3-floor{position:absolute;left:50%;bottom:9%;width:56%;height:5%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(151,217,22,.42),rgba(0,0,0,0) 70%);pointer-events:none}
+@keyframes lg3pulse{0%,100%{opacity:.75}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lg3-glow,.lg3-shine{animation:none}}
 /* ===== DAGIZ dark + lime theme (colors only) ===== */
 :root{--lime:#97D916;--blk:#0A0F08;color-scheme:dark}
 html,body{background:#0A0F08!important;color:#fff}
@@ -94,7 +104,7 @@ $('app').innerHTML=`
 <div style="background:#0A0A0A;color:#fff" class="text-[11px] sm:text-xs py-2.5 px-3 font-semibold"><div class="max-w-6xl mx-auto flex justify-center gap-5 sm:gap-10 flex-wrap text-center">
 <span><b style="color:#97D916">${ic('zap',14)}</b> ${esc(S.note)}</span><span class="hidden sm:inline"><b style="color:#97D916">${ic('tag',14)}</b> Season Sale Up To <b style="color:#97D916">${maxD()}% Off</b></span><span class="hidden md:inline"><b style="color:#97D916">${ic('star',14,1)}</b> Limited Edition Drops</span></div></div>
 <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-neutral-200"><div class="max-w-6xl mx-auto px-4 h-[68px] flex items-center justify-between gap-3">
-<a href="#"><img src="${LOGO}" alt="DAGIZ BRANDS" class="h-11 w-auto"></a>
+<a href="#"><img src="${LOGO}" alt="DAGIZ BRANDS" class="h-11 w-auto rounded-xl"></a>
 <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-neutral-700">
 <a href="#" class="text-black border-b-2 pb-1" style="border-color:#97D916">Home</a><a href="#shop" class="hover:text-black">Shop</a><a href="#shop" class="hover:text-black">New Arrivals</a><a href="#best" class="hover:text-black">Best Sellers</a>
 <div class="relative group"><button class="flex items-center gap-1 hover:text-black py-5">Categories ${ic('chevron',12)}</button><div class="absolute left-0 top-full w-52 bg-white border border-neutral-200 rounded-2xl shadow-xl py-2 invisible opacity-0 group-hover:visible group-hover:opacity-100 transition z-50">${CATS.map(c=>`<button class="block w-full text-left px-4 py-2.5 text-sm hover:bg-[#97D916]" onclick="cat='${c}';render();go()">${ICON[c]} ${c}</button>`).join("")}</div></div>
@@ -150,15 +160,35 @@ ${bl.map(p=>`<div class="rounded-3xl bg-[#F6F7F5] border border-neutral-200 p-4 
 <div><b class="d" style="color:#97D916">Order &amp; Support</b><p class="mt-3">Telegram: <a class="font-bold text-white" target="_blank" rel="noopener" href="https://t.me/${esc(S.tg)}">@${esc(S.tg)}</a></p><a class="btn2 inline-block mt-3" target="_blank" rel="noopener" href="https://t.me/${esc(S.tg)}">Chat on Telegram</a></div></div>
 <p class="text-center text-xs pb-6">© 2026 DAGIZ BRANDS. All rights reserved.</p></footer>
 <a aria-label="Chat on Telegram" target="_blank" rel="noopener" href="https://t.me/${esc(S.tg)}?text=${encodeURIComponent('Hello DAGIZ BRANDS I have a question.')}" class="fixed right-4 z-30 w-14 h-14 rounded-full shadow-xl flex items-center justify-center text-2xl" style="background:#97D916;bottom:calc(20px + env(safe-area-inset-bottom,0px))">${ic('send',26)}</a>`;
-grid();tick();h3Init()}
+grid();tick();h3Init();lg3Init()}
 
 /* ---------- 3D framed-photo carousel (hero) ---------- */
 const SH={ang:0,tgt:0,drag:false,moved:false,lastX:0,pause:0,raf:0,sw:0,list:[]};
 function hero3d(){
   const L=S.products.filter(p=>p.img&&inS(p)).slice(0,8);
-  if(!L.length){const bg=S.hero||LOGO;return `<img src="${bg}" alt="" class="${S.hero?'w-full h-full object-cover':'w-3/4 rounded-2xl'}">`}
+  if(!L.length){if(S.hero)return `<img src="${S.hero}" alt="" class="w-full h-full object-cover">`;return `<div class="lg3" id="lg3"><div class="lg3-glow"></div><div class="lg3-card" id="lg3c"><img src="${LOGO}" alt="DAGIZ BRANDS" draggable="false"><span class="lg3-shine"></span></div><div class="lg3-floor"></div></div>`}
   SH.list=L;
   return `<div class="sh" id="sh"><div class="sh-ghost">DAGIZ</div><div class="sh-glow"></div><div class="sh-floor"></div>${L.map((p,i)=>`<div class="fr" data-i="${i}" aria-label="${esc(p.name)}"><span class="fr-crown">${ic('crown',14)}</span><div class="fr-in"><img src="${esc(p.img)}" alt="" draggable="false"></div></div>`).join("")}</div>`}
+
+const LG={rx:0,ry:0,tx:0,ty:0,act:false,raf:0};
+function lg3Init(){
+  cancelAnimationFrame(LG.raf);
+  const box=$('lg3'),card=$('lg3c');if(!box||!card)return;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pt=e=>{const r=box.getBoundingClientRect();LG.act=true;LG.ty=((e.clientX-r.left)/r.width-.5)*2*34;LG.tx=-((e.clientY-r.top)/r.height-.5)*2*22};
+  box.onpointerdown=e=>{pt(e);try{box.setPointerCapture(e.pointerId)}catch(_){}};
+  box.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons||LG.act)pt(e)};
+  const end=()=>{LG.act=false};
+  box.onpointerup=end;box.onpointercancel=end;box.onpointerleave=end;
+  function frame(t){
+    if(!box.isConnected)return;
+    if(!LG.act&&!reduce){LG.ty=Math.sin(t/1700)*26;LG.tx=Math.sin(t/2300+1)*9}
+    LG.ry+=(LG.ty-LG.ry)*0.07;LG.rx+=(LG.tx-LG.rx)*0.07;
+    const bob=reduce?0:Math.sin(t/1100)*7;
+    card.style.transform=`translateY(${bob}px) rotateX(${LG.rx.toFixed(2)}deg) rotateY(${LG.ry.toFixed(2)}deg)`;
+    LG.raf=requestAnimationFrame(frame)}
+  LG.raf=requestAnimationFrame(frame);
+}
 function h3Init(){
   cancelAnimationFrame(SH.raf);
   const box=$('sh');if(!box)return;
