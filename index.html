@@ -17,14 +17,11 @@ body{background:#fff;color:var(--blk);font-family:Inter,system-ui,sans-serif}
 
 .h3d{position:relative;width:100%;height:100%;perspective:900px;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .h3d:active{cursor:grabbing}
-.h3d-bg{position:absolute;left:50%;top:44%;width:46%;transform:translate(-50%,-50%);opacity:.22;border-radius:18px;pointer-events:none}
-.h3d-floor{position:absolute;left:50%;bottom:9%;width:70%;height:9%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);pointer-events:none}
-.h3d-it{position:absolute;left:50%;top:46%;width:38%;border-radius:20px;padding:8px;text-align:center;box-shadow:0 18px 30px rgba(0,0,0,.35);will-change:transform,opacity;cursor:pointer;backface-visibility:hidden}
-.h3d-it .im{width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden}
-.h3d-it b{display:block;font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h3d-it span{display:block;font-size:11px;font-weight:800}
-.h3d-hint{position:absolute;left:0;right:0;bottom:3%;text-align:center;font-size:11px;font-weight:800;color:#C5FF00;letter-spacing:.04em;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.h3d-hint{display:none}}
+.h3d-floor{position:absolute;left:50%;bottom:14%;width:64%;height:8%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(0,0,0,.5),rgba(0,0,0,0) 70%);pointer-events:none}
+.h3d-it{position:absolute;left:50%;top:46%;width:52%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;will-change:transform,opacity;cursor:pointer;color:#0A0A0A}
+.h3d-it img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 14px rgba(0,0,0,.42));pointer-events:none;-webkit-user-drag:none}
+.h3d-it .ico{font-size:96px;line-height:1;filter:drop-shadow(0 14px 10px rgba(0,0,0,.35))}
+.h3d-it .ico svg{width:1em;height:1em}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <link rel="icon" href="/logo.jpg">
 </head>
@@ -124,16 +121,38 @@ grid();tick();h3Init()}
 
 /* ---------- 3D rotating hero ---------- */
 const H3={raf:0,angle:0,vel:0,drag:false,moved:false,lastX:0,pause:0,t0:0};
+const CUT=new Map();
 function hero3d(){
   const L=[...S.products.filter(p=>p.img),...S.products.filter(p=>!p.img)].slice(0,8);
   const bg=S.hero||LOGO;
   if(L.length<3)return `<img src="${bg}" alt="" class="${S.hero?'w-full h-full object-cover':'w-3/4 rounded-2xl'}">`;
-  H3.items=L;
-  return `<div class="h3d" id="h3d"><img class="h3d-bg" src="${bg}" alt=""><div class="h3d-floor"></div>${L.map((p,i)=>`<div class="h3d-it ${i%2?'':'bg-white'}" data-i="${i}" style="${i%2?'background:#0A0A0A;color:#fff':''}" onclick="h3Open(${p.id})"><div class="im">${img(p,'text-5xl')}</div><b>${esc(p.name)}</b><span style="${i%2?'color:#C5FF00':''}">${n(fp(p))} ETB</span></div>`).join("")}<div class="h3d-hint">‹ DRAG TO ROTATE ›</div></div>`}
+  return `<div class="h3d" id="h3d"><div class="h3d-floor"></div>${L.map((p,i)=>`<div class="h3d-it" data-i="${i}" onclick="h3Open(${p.id})" aria-label="${esc(p.name)}">${p.img?`<img src="${esc(CUT.get(p.img)||p.img)}" data-o="${esc(p.img)}" alt="">`:`<span class="ico">${ICON[p.cat]||ic('bag')}</span>`}</div>`).join("")}</div>`}
+/* removes a plain (white / light) studio background so the product floats; returns null if the photo has no uniform background */
+function cutout(url){
+  if(CUT.has(url))return Promise.resolve(CUT.get(url)===url?null:CUT.get(url));
+  return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';
+    im.onerror=()=>{CUT.set(url,url);res(null)};
+    im.onload=()=>{try{
+      const z=Math.min(1,420/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(2,Math.round(im.naturalWidth*z)),h=Math.max(2,Math.round(im.naturalHeight*z));
+      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+      const d=x.getImageData(0,0,w,h),a=d.data,px=(i)=>[a[i*4],a[i*4+1],a[i*4+2]];
+      const cs=[px(0),px(w-1),px((h-1)*w),px(h*w-1)],bg=[0,1,2].map(k=>cs.reduce((t,q)=>t+q[k],0)/4);
+      const dist=(q)=>Math.abs(q[0]-bg[0])+Math.abs(q[1]-bg[1])+Math.abs(q[2]-bg[2]);
+      if(cs.some(q=>dist(q)>45)||bg.reduce((t,v)=>t+v,0)/3<175){CUT.set(url,url);return res(null)}   // not a light, uniform background
+      const seen=new Uint8Array(w*h),st=[];const TOL=70;
+      const push=(i)=>{if(!seen[i]&&dist(px(i))<TOL){seen[i]=1;st.push(i)}};
+      for(let i=0;i<w;i++){push(i);push((h-1)*w+i)}for(let j=0;j<h;j++){push(j*w);push(j*w+w-1)}
+      while(st.length){const i=st.pop(),cx=i%w,cy=(i/w)|0;if(cx>0)push(i-1);if(cx<w-1)push(i+1);if(cy>0)push(i-w);if(cy<h-1)push(i+w)}
+      let cleared=0;for(let i=0;i<w*h;i++)if(seen[i]){a[i*4+3]=0;cleared++}
+      if(cleared<w*h*0.08||cleared>w*h*0.92){CUT.set(url,url);return res(null)}
+      for(let k=0;k<2;k++){const m=[];for(let i=0;i<w*h;i++){if(a[i*4+3]===0)continue;const cx=i%w,cy=(i/w)|0;if((cx>0&&a[(i-1)*4+3]<255)||(cx<w-1&&a[(i+1)*4+3]<255)||(cy>0&&a[(i-w)*4+3]<255)||(cy<h-1&&a[(i+w)*4+3]<255))m.push(i)}m.forEach(i=>{a[i*4+3]=Math.min(a[i*4+3],k?200:110)})}
+      x.putImageData(d,0,0);const u=c.toDataURL('image/png');CUT.set(url,u);res(u)}catch(e){CUT.set(url,url);res(null)}}
+    im.src=url})}
 function h3Open(id){if(H3.moved)return;openP(id)}
 function h3Init(){
   cancelAnimationFrame(H3.raf);
   const box=$('h3d');if(!box)return;
+  box.querySelectorAll('img[data-o]').forEach(im=>{const o=im.dataset.o;if(CUT.get(o)&&CUT.get(o)!==o)return;cutout(o).then(u=>{if(u&&im.isConnected)im.src=u})});
   const its=[...box.querySelectorAll('.h3d-it')],N=its.length,step=360/N,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const down=e=>{H3.drag=true;H3.moved=false;H3.lastX=e.clientX;H3.vel=0;try{box.setPointerCapture(e.pointerId)}catch(_){}};
   const move=e=>{if(!H3.drag)return;const dx=e.clientX-H3.lastX;if(Math.abs(dx)>1)H3.moved=true;H3.lastX=e.clientX;H3.angle+=dx*0.45;H3.vel=dx*0.45;H3.pause=performance.now()+1800};
@@ -141,7 +160,7 @@ function h3Init(){
   box.onpointerdown=down;box.onpointermove=move;box.onpointerup=up;box.onpointercancel=up;box.onpointerleave=up;
   function frame(t){
     if(!document.body.contains(box))return;
-    const w=box.clientWidth,R=w*0.42,iw=its[0].offsetWidth;
+    const w=box.clientWidth,R=w*0.40,iw=its[0].offsetWidth;
     if(!H3.drag){
       if(Math.abs(H3.vel)>0.02){H3.angle+=H3.vel;H3.vel*=0.94}
       else if(!reduce&&t>H3.pause)H3.angle+=0.28;
@@ -149,7 +168,7 @@ function h3Init(){
     const arr=[];
     its.forEach((el,i)=>{
       const th=(H3.angle+i*step)*Math.PI/180,x=Math.sin(th)*R,z=Math.cos(th)*R*0.9,f=(Math.cos(th)+1)/2;
-      el.style.transform=`translate3d(${x-iw/2}px,${-iw*0.55+Math.sin(th*2+t/700)*4}px,${z-R}px) rotateY(${-Math.sin(th)*28}deg) scale(${0.62+0.38*f})`;
+      el.style.transform=`translate3d(${x-iw/2}px,${-iw*0.55+Math.sin(th*2+t/700)*4}px,${z-R}px) rotateY(${-Math.sin(th)*24}deg) scale(${0.62+0.38*f})`;
       el.style.opacity=(0.35+0.65*f).toFixed(2);el.style.zIndex=Math.round(f*100);
     });
     H3.raf=requestAnimationFrame(frame);
