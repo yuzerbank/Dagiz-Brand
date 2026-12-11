@@ -51,6 +51,11 @@ html,body{background:#0A0F08!important;color:#fff}
 .divide-neutral-200>*+*{border-color:#22301A!important}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <link rel="icon" href="/logo.jpg">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0A0F08">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DAGIZ">
 </head>
 <body>
 <div id="app"><div style="padding:60px 20px;text-align:center;font-family:Inter,sans-serif;font-weight:800">Loading DAGIZ BRANDS…</div></div><div id="cart"></div><div id="panel"></div><div id="pm"></div>
@@ -206,8 +211,24 @@ const rows=L.map(p=>`<div class="flex items-center gap-3 border rounded-xl p-2 m
 el.innerHTML=dr(ic("heart",18,1)+" My Wishlist ("+L.length+")",rows+(L.length?'<button class="btn w-full !py-3 mt-3" onclick="shareW()">Send wishlist on Telegram</button><button class="pill w-full mt-2" onclick="L2bag()">Add all to bag</button>':''))}
 else{const H=HIST.map((h,i)=>`<div class="border rounded-xl p-3 mb-2 text-sm"><div class="flex justify-between"><b>${esc(h.oid)}</b><span class="text-neutral-500 text-xs">${esc(h.dt)}</span></div><div class="text-xs text-neutral-600 mt-1">${h.items.length} item(s) · ${n(h.t)} ETB</div><button class="pill mt-2" onclick="reorder(${i})">Reorder</button></div>`).join("")||'<p class="text-sm text-neutral-500">No orders yet on this device.</p>';
 el.innerHTML=dr(ic("user",18)+" My Account",`<p class="text-xs text-neutral-500 mb-3">Saved on this device only — used to auto-fill your orders.</p><div class="space-y-2"><input id="a_n" class="inp" placeholder="Full name" value="${esc(ACC.name)}"><input id="a_p" class="inp" placeholder="Phone" inputmode="tel" value="${esc(ACC.phone)}"><input id="a_a" class="inp" placeholder="Delivery address" value="${esc(ACC.addr)}"><button class="btn w-full" onclick="saveAcc()">Save details</button></div><b class="block mt-5 mb-2">Order history</b>${H}<a class="btn2 block text-center mt-3" target="_blank" rel="noopener" href="https://t.me/${esc(S.tg)}">Chat with DAGIZ on Telegram</a>`)}}
+let RC=null;const CP={pay:"",ref:"",note:""};
+const PAYS=["Telebirr","CBE / Bank transfer","Cash (on delivery / at shop)"];
+function rcStat(){const e=$('rcst');if(!e)return;e.innerHTML=RC?`<div class="flex items-center gap-2 text-xs"><img src="${URL.createObjectURL(RC)}" alt="" class="w-12 h-12 rounded-lg object-cover"><span class="flex-1 min-w-0 truncate">✓ ${esc(RC.name)}</span><button type="button" class="font-bold underline" onclick="RC=null;rcStat()">Remove</button></div>`:''}
+function setRC(i){const f=i.files&&i.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast("Please choose a photo / screenshot of the receipt");return}RC=f;i.value="";rcStat()}
+function payUI(o){return `<div class="border border-neutral-200 rounded-xl p-3 space-y-2"><b class="block">Payment &amp; extra details</b>
+<select class="inp" onchange="${o}.pay=this.value"><option value="">Payment method…</option>${PAYS.map(x=>`<option ${(o==="pm"?pm:CP).pay===x?'selected':''}>${x}</option>`).join("")}</select>
+<input class="inp" placeholder="Transaction / reference no. (optional)" value="${esc((o==="pm"?pm:CP).ref)}" oninput="${o}.ref=this.value">
+<label class="btn2 !block text-center cursor-pointer">Upload payment receipt (photo)<input type="file" accept="image/*" class="hidden" onchange="setRC(this)"></label>
+<div id="rcst">${RC?`<div class="flex items-center gap-2 text-xs"><img src="${URL.createObjectURL(RC)}" alt="" class="w-12 h-12 rounded-lg object-cover"><span class="flex-1 min-w-0 truncate">✓ ${esc(RC.name)}</span><button type="button" class="font-bold underline" onclick="RC=null;rcStat()">Remove</button></div>`:''}</div>
+<textarea class="inp" rows="2" placeholder="Extra details: special request, address landmark, etc. (optional)" oninput="${o}.note=this.value">${esc((o==="pm"?pm:CP).note)}</textarea>
+<p class="text-[11px] text-neutral-500">With a receipt: tap the order button, pick Telegram in the menu that opens, choose our chat and press Send — the receipt and product photo go with your order.</p></div>`}
+async function tgOrder(m,photos){try{navigator.clipboard&&navigator.clipboard.writeText(m).catch(()=>{})}catch(e){}
+if(RC){const files=[];for(const u of (photos||[]).slice(0,3)){try{if(u&&u.startsWith("http"))files.push(await d2f(u))}catch(e){}}files.push(RC);
+if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({text:m,files});return true}catch(e){if(e&&e.name==="AbortError")return false}}
+tgSend(m);toast("Telegram opened — please also attach your receipt photo in the chat (📎)");return true}
+tgSend(m);return true}
 const pmL=x=>String(x||"").split(",").map(v=>v.trim()).filter(Boolean);
-function openP(id){const p=S.products.find(x=>x.id===id);if(!p)return;pm={id,s:pmL(p.sizes)[0]||"One Size",c:pmL(p.colors)[0]||"",q:1,m:"d",n:ACC.name,p:ACC.phone,a:ACC.addr};renderP()}
+function openP(id){const p=S.products.find(x=>x.id===id);if(!p)return;pm={id,s:pmL(p.sizes)[0]||"One Size",c:pmL(p.colors)[0]||"",q:1,m:"d",n:ACC.name,p:ACC.phone,a:ACC.addr,pay:"",ref:"",note:""};renderP()}
 function closeP(){pm=null;renderP()}
 function pmSet(k,i){const p=S.products.find(x=>x.id===pm.id);pm[k]=pmL(k==="s"?p.sizes:p.colors)[i];renderP()}
 function pmQ(d){const p=S.products.find(x=>x.id===pm.id),m=maxQ(p);if(d>0&&pm.q>=m)toast(p.qty==null?'Maximum 20 per order':'Only '+m+' available');pm.q=Math.max(1,Math.min(m,pm.q+d));renderP()}
@@ -230,17 +251,18 @@ ${co.length?`<div><b class="block mb-1.5">Color</b><div class="flex flex-wrap ga
 <div><b class="block mb-1.5">How do you want to receive it?</b><div class="grid grid-cols-2 gap-2">${[['p','Pick up','I will come to the shop','pin'],['d','Delivery','To my address','truck']].map(o=>`<button class="text-left border-2 rounded-xl p-3 ${pm.m===o[0]?'border-black bg-[#1B2A0C]':'border-neutral-200'}" onclick="pmMode('${o[0]}')">${ic(o[3],18)}<b class="block mt-1">${o[1]}</b><span class="text-[11px] text-neutral-500">${o[2]}</span></button>`).join("")}</div></div>
 ${pm.m==='d'?`<input class="inp" placeholder="Delivery address / area" value="${esc(pm.a)}" oninput="pm.a=this.value">`:`<p class="text-xs text-neutral-600">${ic('pin',14)} ${esc(S.addr)} · ${esc(S.hours)}</p>`}
 <div class="grid grid-cols-2 gap-2"><input class="inp" placeholder="Your name" value="${esc(pm.n)}" oninput="pm.n=this.value"><input class="inp" placeholder="Phone" inputmode="tel" value="${esc(pm.p)}" oninput="pm.p=this.value"></div>
+${payUI("pm")}
 <div class="flex justify-between items-center border-t pt-3"><span class="text-neutral-500">Total${pm.m==='d'&&tot>=S.free?' · free delivery':''}</span><b class="d text-xl">${n(tot)} ETB</b></div>
 <button class="btn w-full !py-3.5 inline-flex items-center justify-center gap-2 ${inS(p)?'':'opacity-40'}" ${inS(p)?'':'disabled'} onclick="pmOrder()">${ic('send',16)} Order on Telegram</button>
 <div class="grid ${navigator.share?'grid-cols-2':'grid-cols-1'} gap-2"><button class="btn2 ${inS(p)?'':'opacity-40'}" ${inS(p)?'':'disabled'} onclick="pmBag()">Add to bag</button>${navigator.share?'<button class="pill !rounded-xl !py-3 text-center" onclick="pmShare()">Share with photo</button>':''}</div>
 <p class="text-[11px] text-neutral-500">Telegram opens with your full order ready — just press Send. A link to this product is included${navigator.share?'; "Share with photo" attaches the picture too':''}.</p></div></div></div>`}
 function pmMsg(){const p=S.products.find(x=>x.id===pm.id),oid="DG-"+Date.now().toString(36).toUpperCase().slice(-5),dt=new Date().toLocaleString(),tot=fp(p)*pm.q,link=(S.url||(location.origin+"/"))+"#p"+p.id,ph=pimg(p,pm.c);
-const m=`NEW DAGIZ ORDER ${oid}\nTime: ${dt}\n\nProduct: ${p.name}\nCategory: ${p.cat}\n${optL(p)}: ${pm.s}${pm.c?`\nColor: ${pm.c}`:''}\nQuantity: ${pm.q}\nPrice: ${n(fp(p))} ETB each\nTOTAL: ${n(tot)} ETB\n\n${pm.m==='p'?'Receiving: I will come and pick it up':'Receiving: Delivery\nAddress: '+pm.a}\n\nName: ${pm.n}\nPhone: ${pm.p}\n\n${ph.startsWith("http")?"Photo: "+ph+"\n":""}Product link: ${link}`;return{m,oid,dt,tot,p}}
+const m=`NEW DAGIZ ORDER ${oid}\nTime: ${dt}\n\nProduct: ${p.name}\nCategory: ${p.cat}\n${optL(p)}: ${pm.s}${pm.c?`\nColor: ${pm.c}`:''}\nQuantity: ${pm.q}\nPrice: ${n(fp(p))} ETB each\nTOTAL: ${n(tot)} ETB\n\n${pm.m==='p'?'Receiving: I will come and pick it up':'Receiving: Delivery\nAddress: '+pm.a}\n\nName: ${pm.n}\nPhone: ${pm.p}\n\nPayment: ${pm.pay||'not selected'}${pm.ref?'\nRef no.: '+pm.ref:''}\nReceipt: ${RC?'photo sent in this chat':'not attached'}${p.desc?'\n\nDetails: '+String(p.desc).slice(0,300):''}${pm.note?'\nNote: '+pm.note:''}\n\n${ph.startsWith("http")?"Photo: "+ph+"\n":""}Product link: ${link}`;return{m,oid,dt,tot,p}}
 function pmOk(){if(!pm.n.trim()||!pm.p.trim()||(pm.m==='d'&&!pm.a.trim())){toast("Please fill your name, phone"+(pm.m==='d'?" and address":""));return false}return true}
-function pmDone(v){HIST.unshift({oid:v.oid,dt:v.dt,t:v.tot,items:[{id:pm.id,s:pm.s,c:pm.c,q:pm.q}]});HIST=HIST.slice(0,20);LS.s('hist',HIST);ACC={name:pm.n,phone:pm.p,addr:pm.a||ACC.addr};LS.s('acc',ACC);toast("Order "+v.oid+" ready — press Send in Telegram");closeP()}
-function pmOrder(){if(!pmOk())return;const v=pmMsg();try{navigator.clipboard&&navigator.clipboard.writeText(v.m)}catch(e){}tgSend(v.m);pmDone(v)}
+function pmDone(v){HIST.unshift({oid:v.oid,dt:v.dt,t:v.tot,items:[{id:pm.id,s:pm.s,c:pm.c,q:pm.q}]});HIST=HIST.slice(0,20);LS.s('hist',HIST);ACC={name:pm.n,phone:pm.p,addr:pm.a||ACC.addr};LS.s('acc',ACC);RC=null;toast("Order "+v.oid+" ready — press Send in Telegram");closeP()}
+async function pmOrder(){if(!pmOk())return;const v=pmMsg();const ok=await tgOrder(v.m,[pimg(v.p,pm.c)]);if(ok)pmDone(v)}
 async function d2f(u){const r=await fetch(u),b=await r.blob();return new File([b],"product.jpg",{type:b.type||"image/jpeg"})}
-async function pmShare(){if(!pmOk())return;const v=pmMsg(),d={text:v.m};try{if(pimg(v.p,pm.c)){const f=await d2f(pimg(v.p,pm.c));if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f]}await navigator.share(d);pmDone(v)}catch(e){if(e&&e.name!=="AbortError")toast("Sharing isn't available here — use Order on Telegram")}}
+async function pmShare(){if(!pmOk())return;const v=pmMsg(),d={text:v.m};try{const fl=[];if(pimg(v.p,pm.c)){fl.push(await d2f(pimg(v.p,pm.c)))}if(RC)fl.push(RC);if(fl.length&&navigator.canShare&&navigator.canShare({files:fl}))d.files=fl;await navigator.share(d);pmDone(v)}catch(e){if(e&&e.name!=="AbortError")toast("Sharing isn't available here — use Order on Telegram")}}
 function pmBag(){const e=cart.find(i=>i.id===pm.id&&i.s===pm.s&&i.c===pm.c);e?e.q=Math.min(maxQ(S.products.find(x=>x.id===pm.id)),e.q+pm.q):cart.push({id:pm.id,s:pm.s,c:pm.c,q:pm.q});toast("Added to your bag");closeP();render()}
 function add(id){const p=S.products.find(x=>x.id===id),s=$('sz'+id).value,e=cart.find(i=>i.id===id&&i.s===s);e?e.q++:cart.push({id,s,q:1});toast(p.name+" added");render()}
 function totals(){const sub=cart.reduce((a,i)=>{const p=S.products.find(x=>x.id===i.id);return a+(p?fp(p)*i.q:0)},0);const d=applied?Math.round(sub*applied.pct/100):0;return{sub,d,t:sub-d}}
@@ -251,9 +273,10 @@ el.innerHTML=`<div class="fixed inset-0 z-50"><div class="absolute inset-0 bg-bl
 <div class="flex-1 overflow-y-auto p-4 space-y-3">${cart.map((i,k)=>{const p=S.products.find(x=>x.id===i.id);return p?`<div class="flex gap-3 items-center bg-neutral-50 rounded-xl p-2"><div class="w-14 h-14 rounded-lg overflow-hidden shrink-0">${img(pc(p,i.c),'text-2xl')}</div>
 <div class="flex-1 min-w-0 text-sm"><b class="block truncate">${esc(p.name)}</b><span class="text-xs text-neutral-500">${optL(p)} ${esc(i.s)}${i.c?' · '+esc(i.c):''} · ${n(fp(p)*i.q)} ETB</span></div>
 <div class="flex items-center gap-2 text-sm font-bold"><button onclick="qty(${k},-1)">−</button>${i.q}<button onclick="qty(${k},1)">+</button></div></div>`:''}).join("")||'<p class="text-center text-neutral-500 py-10">Your bag is empty</p>'}</div>
-<div class="p-4 border-t space-y-2">
+<div class="p-4 border-t space-y-2 overflow-y-auto max-h-[62vh]">
 <div class="flex gap-2"><input id="code" class="inp" placeholder="Discount code" value="${applied?esc(applied.code):''}"><button class="btn2" onclick="applyCode()">Apply</button></div>
 <select id="cm" class="inp" onchange="$('ca').style.display=this.value==='p'?'none':'block'"><option value="d">Delivery to my address</option><option value="p">Pick up — I will come to the shop</option></select><input id="cn" class="inp" placeholder="Full name" value="${esc(ACC.name)}"><input id="cp" class="inp" placeholder="Phone number" inputmode="tel" value="${esc(ACC.phone)}"><input id="ca" class="inp" placeholder="Delivery address / area" value="${esc(ACC.addr)}">
+${payUI("CP")}
 <div class="text-sm flex justify-between"><span>Subtotal</span><span>${n(T.sub)} ETB</span></div>
 ${T.d?`<div class="text-sm flex justify-between"><span>Code ${esc(applied.code)} (-${applied.pct}%)</span><span>-${n(T.d)} ETB</span></div>`:''}
 <div class="flex justify-between d font-bold text-lg"><span>Total</span><span>${n(T.t)} ETB</span></div>
@@ -262,13 +285,12 @@ ${T.t>=S.free?'<p class="text-xs text-green-700 font-semibold">'+ic('check',14)+
 function qty(k,d){const pp=S.products.find(x=>x.id===cart[k].id);cart[k].q+=d;if(pp&&cart[k].q>maxQ(pp)){cart[k].q=maxQ(pp);toast('Only '+maxQ(pp)+' available')}if(cart[k].q<=0)cart.splice(k,1);render();renderCart()}
 async function applyCode(){const v=$('code').value.trim().toUpperCase();if(!v){applied=null;return renderCart()}
 const {data}=await sb.rpc('check_code',{c:v});applied=data?{code:v,pct:data}:null;toast(applied?`Code applied: -${applied.pct}%`:"Invalid or expired code");renderCart()}
-function order(){const nm=$('cn').value.trim(),ph=$('cp').value.trim(),ad=$('ca').value.trim();
+async function order(){const nm=$('cn').value.trim(),ph=$('cp').value.trim(),ad=$('ca').value.trim();
 if(!cart.length)return toast("Your bag is empty");const cm=$('cm').value;if(!nm||!ph||(cm==="d"&&!ad))return toast("Please fill your name, phone"+(cm==="d"?" and address":""));
-const T=totals(),L=cart.map(i=>{const p=S.products.find(x=>x.id===i.id);return p?`• ${p.name} | ${optL(p)} ${i.s}${i.c?' | '+i.c:''} | x${i.q} | ${n(fp(p)*i.q)} ETB`:''}).join("\n");
-const oid="DG-"+Date.now().toString(36).toUpperCase().slice(-5),dt=new Date().toLocaleString();const m=`NEW DAGIZ ORDER ${oid}\nTime: ${dt}\n${L}\nSubtotal: ${n(T.sub)} ETB${applied?`\nCode: ${applied.code} (-${n(T.d)} ETB)`:''}\nTOTAL: ${n(T.t)} ETB\n\nName: ${nm}\nPhone: ${ph}\nReceiving: ${cm==="p"?"I will come and pick up":"Delivery"}${cm==="p"?"":"\nAddress: "+ad}`;
-try{navigator.clipboard&&navigator.clipboard.writeText(m)}catch(e){}
-window.open(`https://t.me/${encodeURIComponent(S.tg)}?text=${encodeURIComponent(m)}`,"_blank");
-HIST.unshift({oid,dt,t:T.t,items:cart.map(i=>({...i}))});HIST=HIST.slice(0,20);LS.s('hist',HIST);ACC={name:nm,phone:ph,addr:ad||ACC.addr};LS.s('acc',ACC);cart=[];applied=null;cartOpen=false;renderCart();render();toast("Order "+oid+" ready — press Send in Telegram")}
+const T=totals(),L=cart.map(i=>{const p=S.products.find(x=>x.id===i.id);return p?`• ${p.name} | ${optL(p)} ${i.s}${i.c?' | '+i.c:''} | x${i.q} | ${n(fp(p)*i.q)} ETB${pimg(p,i.c).startsWith('http')?'\n  Photo: '+pimg(p,i.c):''}\n  Link: ${(S.url||(location.origin+'/'))+'#p'+p.id}`:''}).join("\n");const PH=cart.map(i=>{const p=S.products.find(x=>x.id===i.id);return p?pimg(p,i.c):''}).filter(Boolean);
+const oid="DG-"+Date.now().toString(36).toUpperCase().slice(-5),dt=new Date().toLocaleString();const m=`NEW DAGIZ ORDER ${oid}\nTime: ${dt}\n${L}\nSubtotal: ${n(T.sub)} ETB${applied?`\nCode: ${applied.code} (-${n(T.d)} ETB)`:''}\nTOTAL: ${n(T.t)} ETB\n\nName: ${nm}\nPhone: ${ph}\nReceiving: ${cm==="p"?"I will come and pick up":"Delivery"}${cm==="p"?"":"\nAddress: "+ad}\n\nPayment: ${CP.pay||'not selected'}${CP.ref?'\nRef no.: '+CP.ref:''}\nReceipt: ${RC?'photo sent in this chat':'not attached'}${CP.note?'\nNote: '+CP.note:''}`;
+if(!(await tgOrder(m,PH)))return;
+HIST.unshift({oid,dt,t:T.t,items:cart.map(i=>({...i}))});HIST=HIST.slice(0,20);LS.s('hist',HIST);ACC={name:nm,phone:ph,addr:ad||ACC.addr};LS.s('acc',ACC);cart=[];applied=null;RC=null;CP.pay=CP.ref=CP.note='';cartOpen=false;renderCart();render();toast("Order "+oid+" ready — press Send in Telegram")}
 
 async function loadAll(){
   const [s,p,b]=await Promise.all([
@@ -286,4 +308,5 @@ async function loadAll(){
   try{await loadAll();}catch(e){console.error(e);$('app').innerHTML='<div style="padding:60px 20px;text-align:center;font-weight:800">Could not load the store. Please refresh.<p style="font-weight:400;font-size:12px;color:#666;margin-top:12px;word-break:break-word">'+esc((e&&(e.message||e.code))||String(e))+'</p></div>';return}
   render();{const hm=location.hash.match(/^#p(\d+)$/);if(hm)openP(+hm[1])}
 })();
-</script></body></html>
+</script><script>if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>
+</body></html>
