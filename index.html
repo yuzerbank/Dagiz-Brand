@@ -15,20 +15,19 @@ body{background:#fff;color:var(--blk);font-family:Inter,system-ui,sans-serif}
 .pill{padding:7px 14px;border-radius:999px;font-size:12px;font-weight:800;background:#f1f1f1;white-space:nowrap}
 .pill.on{background:var(--blk);color:var(--lime)}
 
-.sh{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 62% 34%,#27321a 0%,#121212 46%,#050505 100%);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;color:#fff}
+.sh{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 62% 34%,#27321a 0%,#121212 46%,#050505 100%);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;color:#fff;perspective:1000px}
 .sh:active{cursor:grabbing}
-.sh-ghost{position:absolute;left:50%;top:15%;transform:translateX(-50%);font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;font-size:min(36vw,190px);line-height:1;letter-spacing:-.05em;color:rgba(255,255,255,.055);white-space:nowrap;pointer-events:none}
-.sh-glow{position:absolute;left:50%;top:42%;width:86%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(197,255,0,.30),rgba(197,255,0,0) 62%);pointer-events:none}
-.sh-stage{position:absolute;left:0;right:0;top:6%;height:62%;display:flex;align-items:center;justify-content:center;perspective:900px}
-.sh-main{width:86%;max-height:100%;object-fit:contain;filter:drop-shadow(0 30px 22px rgba(0,0,0,.7));will-change:transform,opacity;cursor:pointer;-webkit-user-drag:none}
-.sh-ico{display:none;font-size:150px;line-height:1;color:#C5FF00;filter:drop-shadow(0 24px 18px rgba(0,0,0,.6));will-change:transform,opacity;cursor:pointer}
-.sh-ico svg{width:1em;height:1em}
-.sh-floor{position:absolute;left:50%;top:70%;width:60%;height:5%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(197,255,0,.38),rgba(0,0,0,0) 70%);pointer-events:none}
-.sh-thumbs{position:absolute;left:0;right:0;bottom:4.5%;display:flex;gap:8px;justify-content:center;padding:0 10px}
-.sh-th{width:50px;height:50px;border-radius:14px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);padding:5px;display:flex;align-items:center;justify-content:center;color:#C5FF00;transition:border-color .2s,background .2s}
-.sh-th.on{border-color:#C5FF00;background:rgba(197,255,0,.14)}
-.sh-th img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-.sh-th svg{width:26px;height:26px}
+.sh-ghost{position:absolute;left:50%;top:12%;transform:translateX(-50%);font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;font-size:min(36vw,190px);line-height:1;letter-spacing:-.05em;color:rgba(255,255,255,.055);white-space:nowrap;pointer-events:none}
+.sh-glow{position:absolute;left:50%;top:42%;width:90%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(197,255,0,.26),rgba(197,255,0,0) 62%);pointer-events:none}
+.sh-floor{position:absolute;left:50%;bottom:9%;width:62%;height:5%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(197,255,0,.40),rgba(0,0,0,0) 70%);pointer-events:none}
+.fr{position:absolute;left:50%;top:47%;width:50%;padding:6px;border-radius:24px;background:linear-gradient(135deg,#C5FF00 0%,#f4ffc2 28%,#C5FF00 52%,#6f9500 78%,#C5FF00 100%);box-shadow:0 30px 36px rgba(0,0,0,.55),0 0 38px rgba(197,255,0,.28);will-change:transform,opacity;cursor:pointer;-webkit-box-reflect:below 8px linear-gradient(transparent 62%,rgba(255,255,255,.16))}
+.fr-in{position:relative;border-radius:18px;overflow:hidden;background:#0A0A0A;border:3px solid #0A0A0A;aspect-ratio:4/5}
+.fr-in img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.fr-in:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.22) 50%,rgba(255,255,255,0) 65%);background-size:250% 100%;animation:shine 3.6s linear infinite;pointer-events:none}
+.fr-crown{position:absolute;left:50%;top:-11px;transform:translateX(-50%);width:34px;height:22px;border-radius:999px;background:#0A0A0A;color:#C5FF00;display:flex;align-items:center;justify-content:center;border:2px solid #C5FF00;z-index:2}
+.fr-crown svg{width:14px;height:14px}
+@keyframes shine{0%{background-position:150% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.fr-in:after{animation:none}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <link rel="icon" href="/logo.jpg">
 </head>
@@ -126,66 +125,34 @@ ${bl.map(p=>`<div class="rounded-3xl bg-[#F6F7F5] border border-neutral-200 p-4 
 <a aria-label="Chat on Telegram" target="_blank" rel="noopener" href="https://t.me/${esc(S.tg)}?text=${encodeURIComponent('Hello DAGIZ BRANDS I have a question.')}" class="fixed right-4 z-30 w-14 h-14 rounded-full shadow-xl flex items-center justify-center text-2xl" style="background:#C5FF00;bottom:calc(20px + env(safe-area-inset-bottom,0px))">${ic('send',26)}</a>`;
 grid();tick();h3Init()}
 
-/* ---------- 3D product showcase (hero) ---------- */
-const CUT=new Map();
-const SH={i:0,rot:0,vel:0,drag:false,moved:false,lastX:0,pause:0,raf:0,sw:0,trans:null,list:[]};
+/* ---------- 3D framed-photo carousel (hero) ---------- */
+const SH={ang:0,tgt:0,drag:false,moved:false,lastX:0,pause:0,raf:0,sw:0,list:[]};
 function hero3d(){
-  const L=[...S.products.filter(p=>p.img),...S.products.filter(p=>!p.img)].filter(inS).slice(0,5);
-  const bg=S.hero||LOGO;
-  if(L.length<2)return `<img src="${bg}" alt="" class="${S.hero?'w-full h-full object-cover':'w-3/4 rounded-2xl'}">`;
-  SH.list=L;if(SH.i>=L.length)SH.i=0;
-  return `<div class="sh" id="sh"><div class="sh-ghost">DAGIZ</div><div class="sh-glow"></div><div class="sh-floor"></div>
-  <div class="sh-stage"><img class="sh-main" alt=""><span class="sh-ico"></span></div>
-  <div class="sh-thumbs">${L.map((p,k)=>`<button class="sh-th" aria-label="${esc(p.name)}" onclick="event.stopPropagation();shGo(${k})">${p.img?`<img src="${esc(CUT.get(p.img)&&CUT.get(p.img)!==p.img?CUT.get(p.img):p.img)}" data-o="${esc(p.img)}" alt="">`:(ICON[p.cat]||ic('bag'))}</button>`).join("")}</div></div>`}
-/* removes a plain (white / light) studio background so the product floats; returns null if the photo has no uniform background */
-function cutout(url){
-  if(CUT.has(url))return Promise.resolve(CUT.get(url)===url?null:CUT.get(url));
-  return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';
-    im.onerror=()=>{CUT.set(url,url);res(null)};
-    im.onload=()=>{try{
-      const z=Math.min(1,420/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(2,Math.round(im.naturalWidth*z)),h=Math.max(2,Math.round(im.naturalHeight*z));
-      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
-      const d=x.getImageData(0,0,w,h),a=d.data,px=(i)=>[a[i*4],a[i*4+1],a[i*4+2]];
-      const cs=[px(0),px(w-1),px((h-1)*w),px(h*w-1)],bg=[0,1,2].map(k=>cs.reduce((t,q)=>t+q[k],0)/4);
-      const dist=(q)=>Math.abs(q[0]-bg[0])+Math.abs(q[1]-bg[1])+Math.abs(q[2]-bg[2]);
-      if(cs.some(q=>dist(q)>45)||bg.reduce((t,v)=>t+v,0)/3<175){CUT.set(url,url);return res(null)}   // not a light, uniform background
-      const seen=new Uint8Array(w*h),st=[];const TOL=70;
-      const push=(i)=>{if(!seen[i]&&dist(px(i))<TOL){seen[i]=1;st.push(i)}};
-      for(let i=0;i<w;i++){push(i);push((h-1)*w+i)}for(let j=0;j<h;j++){push(j*w);push(j*w+w-1)}
-      while(st.length){const i=st.pop(),cx=i%w,cy=(i/w)|0;if(cx>0)push(i-1);if(cx<w-1)push(i+1);if(cy>0)push(i-w);if(cy<h-1)push(i+w)}
-      let cleared=0;for(let i=0;i<w*h;i++)if(seen[i]){a[i*4+3]=0;cleared++}
-      if(cleared<w*h*0.08||cleared>w*h*0.92){CUT.set(url,url);return res(null)}
-      for(let k=0;k<2;k++){const m=[];for(let i=0;i<w*h;i++){if(a[i*4+3]===0)continue;const cx=i%w,cy=(i/w)|0;if((cx>0&&a[(i-1)*4+3]<255)||(cx<w-1&&a[(i+1)*4+3]<255)||(cy>0&&a[(i-w)*4+3]<255)||(cy<h-1&&a[(i+w)*4+3]<255))m.push(i)}m.forEach(i=>{a[i*4+3]=Math.min(a[i*4+3],k?200:110)})}
-      x.putImageData(d,0,0);const u=c.toDataURL('image/png');CUT.set(url,u);res(u)}catch(e){CUT.set(url,url);res(null)}}
-    im.src=url})}
-function shGo(k){if(SH.go)SH.go(k,true)}
+  const L=S.products.filter(p=>p.img&&inS(p)).slice(0,8);
+  if(!L.length){const bg=S.hero||LOGO;return `<img src="${bg}" alt="" class="${S.hero?'w-full h-full object-cover':'w-3/4 rounded-2xl'}">`}
+  SH.list=L;
+  return `<div class="sh" id="sh"><div class="sh-ghost">DAGIZ</div><div class="sh-glow"></div><div class="sh-floor"></div>${L.map((p,i)=>`<div class="fr" data-i="${i}" aria-label="${esc(p.name)}"><span class="fr-crown">${ic('crown',14)}</span><div class="fr-in"><img src="${esc(p.img)}" alt="" draggable="false"></div></div>`).join("")}</div>`}
 function h3Init(){
   cancelAnimationFrame(SH.raf);
   const box=$('sh');if(!box)return;
-  const L=SH.list,N=L.length,main=box.querySelector('.sh-main'),ico=box.querySelector('.sh-ico'),ths=[...box.querySelectorAll('.sh-th')];
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const srcOf=p=>{const c=CUT.get(p.img);return c&&c!==p.img?c:p.img};
-  const show=()=>{const p=L[SH.i];ths.forEach((t,k)=>t.classList.toggle('on',k===SH.i));
-    if(p.img){main.style.display='';ico.style.display='none';main.src=srcOf(p)}else{main.style.display='none';ico.style.display='block';ico.innerHTML=ICON[p.cat]||ic('bag')}};
-  show();
-  L.forEach((p,k)=>{if(!p.img)return;cutout(p.img).then(u=>{if(!u||!box.isConnected)return;const im=ths[k].querySelector('img');if(im)im.src=u;if(k===SH.i&&!SH.trans)main.src=u})});
-  SH.go=(k,user)=>{if(k===SH.i||SH.trans)return;SH.trans={t0:performance.now(),to:k,done:false};SH.sw=performance.now();if(user)SH.pause=performance.now()+6000};
-  const down=e=>{SH.drag=true;SH.moved=false;SH.lastX=e.clientX;SH.vel=0;try{box.setPointerCapture(e.pointerId)}catch(_){}};
-  const move=e=>{if(!SH.drag)return;const dx=e.clientX-SH.lastX;if(Math.abs(dx)>1)SH.moved=true;SH.lastX=e.clientX;SH.rot+=dx*0.6;SH.vel=dx*0.6;SH.pause=performance.now()+4000};
-  const up=()=>{SH.drag=false;setTimeout(()=>{SH.moved=false},60)};
+  const L=SH.list,N=L.length,its=[...box.querySelectorAll('.fr')],step=360/N,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const front=()=>((Math.round(-SH.tgt/step)%N)+N)%N;
+  const down=e=>{SH.drag=true;SH.moved=false;SH.lastX=e.clientX;try{box.setPointerCapture(e.pointerId)}catch(_){}};
+  const move=e=>{if(!SH.drag)return;const dx=e.clientX-SH.lastX;if(Math.abs(dx)>1)SH.moved=true;SH.lastX=e.clientX;SH.tgt+=dx*0.55;SH.ang+=dx*0.55;SH.pause=performance.now()+4500};
+  const up=()=>{if(SH.drag&&SH.moved)SH.tgt=Math.round(SH.tgt/step)*step;SH.drag=false;setTimeout(()=>{SH.moved=false},60)};
   box.onpointerdown=down;box.onpointermove=move;box.onpointerup=up;box.onpointercancel=up;box.onpointerleave=up;
-  box.onclick=e=>{if(SH.moved||e.target.closest('.sh-th'))return;openP(L[SH.i].id)};
+  its.forEach((el,i)=>{el.onclick=()=>{if(SH.moved)return;const f=front();if(i===f)openP(L[i].id);else{let d=(i-f+N)%N;if(d>N/2)d-=N;SH.tgt-=d*step;SH.pause=performance.now()+4500}}});
   function frame(t){
     if(!box.isConnected)return;
-    if(!SH.drag){ if(Math.abs(SH.vel)>0.02){SH.rot+=SH.vel;SH.vel*=0.93} else SH.rot+=(0-SH.rot)*0.035 }
-    if(!reduce&&!SH.trans&&!SH.drag&&t>SH.pause&&t-SH.sw>4200)SH.go((SH.i+1)%N,false);
-    let ta=0,op=1;
-    if(SH.trans){const p=Math.min(1,(t-SH.trans.t0)/650);
-      if(p<.5){ta=-(p*2)*85;op=1-p*2}else{if(!SH.trans.done){SH.i=SH.trans.to;SH.trans.done=true;show()}ta=(1-(p-.5)*2)*85;op=(p-.5)*2}
-      if(p>=1)SH.trans=null}
-    const osc=reduce?0:Math.sin(t/1400)*12,bob=reduce?0:Math.sin(t/900)*6,cur=L[SH.i],tilt=cur&&cur.cat==='Shoes'?-14:-3;
-    const tr=`translateY(${bob}px) rotateZ(${tilt}deg) rotateY(${SH.rot+osc+ta}deg)`;
-    main.style.transform=tr;main.style.opacity=op;ico.style.transform=tr;ico.style.opacity=op;
+    if(N>1&&!reduce&&!SH.drag&&t>SH.pause&&t-SH.sw>3400){SH.tgt-=step;SH.sw=t}
+    SH.ang+=(SH.tgt-SH.ang)*(SH.drag?0.5:0.085);
+    const w=box.clientWidth,R=N>1?w*0.37:0;
+    its.forEach((el,i)=>{
+      const th=(SH.ang+i*step)*Math.PI/180,c=Math.cos(th),f=(c+1)/2,x=Math.sin(th)*R,z=(c-1)*R*0.9;
+      const bob=reduce?0:Math.sin(t/900+i)*4,iw=el.offsetWidth,ih=el.offsetHeight;
+      el.style.transform=`translate3d(${x-iw/2}px,${-ih*0.5+bob}px,${z}px) rotateY(${-Math.sin(th)*32}deg) scale(${N>1?0.6+0.4*f:1})`;
+      el.style.opacity=N>1?(0.3+0.7*f).toFixed(2):1;el.style.zIndex=Math.round(f*100);
+    });
     SH.raf=requestAnimationFrame(frame)}
   SH.raf=requestAnimationFrame(frame);
 }
