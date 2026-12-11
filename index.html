@@ -51,6 +51,7 @@ const optL=p=>p.cat==="Perfume"?"Volume":"Size";
 const maxQ=p=>p.qty==null?20:Math.max(1,Math.min(20,p.qty));
 const lowTag=p=>(p['stock']&&p.qty!=null&&p.qty>0&&p.qty<=5)?`Only ${p.qty} left`:'';
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3000)}
+const pimg=(p,c)=>(p.color_imgs&&p.color_imgs[c])||p.img||"",pc=(p,c)=>({...p,img:pimg(p,c)});
 function img(p,c){return p.img?`<img src="${p.img}" alt="${esc(p.name)}" class="w-full h-full object-cover">`:`<div class="w-full h-full flex items-center justify-center ${c||'text-6xl'} bg-neutral-100 text-neutral-500">${ICON[p.cat]||ic("bag")}</div>`}
 const LS={g(k,d){try{const v=JSON.parse(localStorage.getItem('dg_'+k));return v==null?d:v}catch(e){return d}},s(k,v){try{localStorage.setItem('dg_'+k,JSON.stringify(v))}catch(e){}}};
 let q="",W=LS.g('w',[]),ACC=LS.g('acc',{name:'',phone:'',addr:''}),HIST=LS.g('hist',[]),mOpen=false,panel=null,q2="",bp=null,pm=null;
@@ -194,9 +195,9 @@ function renderP(){const el=$('pm');if(!pm){el.innerHTML='';return}
 const p=S.products.find(x=>x.id===pm.id),sz=pmL(p.sizes),co=pmL(p.colors),tot=fp(p)*pm.q;
 const chips=(a,k,cur)=>a.map((v,i)=>`<button class="pill ${v===cur?'on':''}" onclick="pmSet('${k}',${i})">${esc(v)}</button>`).join("");
 el.innerHTML=`<div class="fixed inset-0 z-[70] flex items-end sm:items-center justify-center"><div class="absolute inset-0 bg-black/70" onclick="closeP()"></div>
-<div class="relative bg-white w-full sm:max-w-3xl max-h-[94vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl grid sm:grid-cols-2" style="padding-bottom:env(safe-area-inset-bottom,0px)">
+<div class="relative bg-white w-full sm:max-w-3xl max-h-[94vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl flex flex-col sm:grid sm:grid-cols-2" style="padding-bottom:env(safe-area-inset-bottom,0px)">
 <button aria-label="Close" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black text-white flex items-center justify-center" onclick="closeP()">${ic('x',16)}</button>
-<div class="aspect-square sm:aspect-auto sm:min-h-[460px] bg-neutral-100 overflow-hidden">${img(p,'text-8xl')}</div>
+<div class="relative w-full shrink-0 h-[min(78vw,340px)] sm:h-auto sm:min-h-[460px] bg-neutral-100 overflow-hidden"><div class="absolute inset-0">${img(pc(p,pm.c),'text-8xl')}</div></div>
 <div class="p-5 space-y-3 text-sm"><span class="inline-block text-[11px] font-extrabold px-3 py-1 rounded-full" style="background:#C5FF00">${esc(p.cat)}</span>
 <h3 class="d text-2xl font-bold leading-tight">${esc(p.name)}</h3>
 <p class="d text-xl font-bold">${n(fp(p))} ETB ${p.disc>0?`<s class="text-sm text-neutral-400 font-normal">${n(p.price)}</s> <span class="text-xs px-2 py-0.5 rounded-full" style="background:#C5FF00">-${p.disc}%</span>`:''}</p>
@@ -212,13 +213,13 @@ ${pm.m==='d'?`<input class="inp" placeholder="Delivery address / area" value="${
 <button class="btn w-full !py-3.5 inline-flex items-center justify-center gap-2 ${inS(p)?'':'opacity-40'}" ${inS(p)?'':'disabled'} onclick="pmOrder()">${ic('send',16)} Order on Telegram</button>
 <div class="grid ${navigator.share?'grid-cols-2':'grid-cols-1'} gap-2"><button class="btn2 ${inS(p)?'':'opacity-40'}" ${inS(p)?'':'disabled'} onclick="pmBag()">Add to bag</button>${navigator.share?'<button class="pill !rounded-xl !py-3 text-center" onclick="pmShare()">Share with photo</button>':''}</div>
 <p class="text-[11px] text-neutral-500">Telegram opens with your full order ready — just press Send. A link to this product is included${navigator.share?'; "Share with photo" attaches the picture too':''}.</p></div></div></div>`}
-function pmMsg(){const p=S.products.find(x=>x.id===pm.id),oid="DG-"+Date.now().toString(36).toUpperCase().slice(-5),dt=new Date().toLocaleString(),tot=fp(p)*pm.q,link=(S.url||(location.origin+"/"))+"#p"+p.id;
-const m=`NEW DAGIZ ORDER ${oid}\nTime: ${dt}\n\nProduct: ${p.name}\nCategory: ${p.cat}\n${optL(p)}: ${pm.s}${pm.c?`\nColor: ${pm.c}`:''}\nQuantity: ${pm.q}\nPrice: ${n(fp(p))} ETB each\nTOTAL: ${n(tot)} ETB\n\n${pm.m==='p'?'Receiving: I will come and pick it up':'Receiving: Delivery\nAddress: '+pm.a}\n\nName: ${pm.n}\nPhone: ${pm.p}\n\nProduct photo / link: ${link}`;return{m,oid,dt,tot,p}}
+function pmMsg(){const p=S.products.find(x=>x.id===pm.id),oid="DG-"+Date.now().toString(36).toUpperCase().slice(-5),dt=new Date().toLocaleString(),tot=fp(p)*pm.q,link=(S.url||(location.origin+"/"))+"#p"+p.id,ph=pimg(p,pm.c);
+const m=`NEW DAGIZ ORDER ${oid}\nTime: ${dt}\n\nProduct: ${p.name}\nCategory: ${p.cat}\n${optL(p)}: ${pm.s}${pm.c?`\nColor: ${pm.c}`:''}\nQuantity: ${pm.q}\nPrice: ${n(fp(p))} ETB each\nTOTAL: ${n(tot)} ETB\n\n${pm.m==='p'?'Receiving: I will come and pick it up':'Receiving: Delivery\nAddress: '+pm.a}\n\nName: ${pm.n}\nPhone: ${pm.p}\n\n${ph.startsWith("http")?"Photo: "+ph+"\n":""}Product link: ${link}`;return{m,oid,dt,tot,p}}
 function pmOk(){if(!pm.n.trim()||!pm.p.trim()||(pm.m==='d'&&!pm.a.trim())){toast("Please fill your name, phone"+(pm.m==='d'?" and address":""));return false}return true}
 function pmDone(v){HIST.unshift({oid:v.oid,dt:v.dt,t:v.tot,items:[{id:pm.id,s:pm.s,c:pm.c,q:pm.q}]});HIST=HIST.slice(0,20);LS.s('hist',HIST);ACC={name:pm.n,phone:pm.p,addr:pm.a||ACC.addr};LS.s('acc',ACC);toast("Order "+v.oid+" ready — press Send in Telegram");closeP()}
 function pmOrder(){if(!pmOk())return;const v=pmMsg();try{navigator.clipboard&&navigator.clipboard.writeText(v.m)}catch(e){}tgSend(v.m);pmDone(v)}
 async function d2f(u){const r=await fetch(u),b=await r.blob();return new File([b],"product.jpg",{type:b.type||"image/jpeg"})}
-async function pmShare(){if(!pmOk())return;const v=pmMsg(),d={text:v.m};try{if(v.p.img){const f=await d2f(v.p.img);if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f]}await navigator.share(d);pmDone(v)}catch(e){if(e&&e.name!=="AbortError")toast("Sharing isn't available here — use Order on Telegram")}}
+async function pmShare(){if(!pmOk())return;const v=pmMsg(),d={text:v.m};try{if(pimg(v.p,pm.c)){const f=await d2f(pimg(v.p,pm.c));if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f]}await navigator.share(d);pmDone(v)}catch(e){if(e&&e.name!=="AbortError")toast("Sharing isn't available here — use Order on Telegram")}}
 function pmBag(){const e=cart.find(i=>i.id===pm.id&&i.s===pm.s&&i.c===pm.c);e?e.q=Math.min(maxQ(S.products.find(x=>x.id===pm.id)),e.q+pm.q):cart.push({id:pm.id,s:pm.s,c:pm.c,q:pm.q});toast("Added to your bag");closeP();render()}
 function add(id){const p=S.products.find(x=>x.id===id),s=$('sz'+id).value,e=cart.find(i=>i.id===id&&i.s===s);e?e.q++:cart.push({id,s,q:1});toast(p.name+" added");render()}
 function totals(){const sub=cart.reduce((a,i)=>{const p=S.products.find(x=>x.id===i.id);return a+(p?fp(p)*i.q:0)},0);const d=applied?Math.round(sub*applied.pct/100):0;return{sub,d,t:sub-d}}
@@ -226,7 +227,7 @@ function renderCart(){const el=$('cart');if(!cartOpen){el.innerHTML='';return}co
 el.innerHTML=`<div class="fixed inset-0 z-50"><div class="absolute inset-0 bg-black/60" onclick="cartOpen=false;renderCart()"></div>
 <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white flex flex-col" style="padding-top:env(safe-area-inset-top,0px)">
 <div class="p-4 flex justify-between items-center" style="background:#0A0A0A;color:#fff"><b class="d">Your DAGIZ Bag</b><button onclick="cartOpen=false;renderCart()">${ic('x',16)}</button></div>
-<div class="flex-1 overflow-y-auto p-4 space-y-3">${cart.map((i,k)=>{const p=S.products.find(x=>x.id===i.id);return p?`<div class="flex gap-3 items-center bg-neutral-50 rounded-xl p-2"><div class="w-14 h-14 rounded-lg overflow-hidden shrink-0">${img(p,'text-2xl')}</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-3">${cart.map((i,k)=>{const p=S.products.find(x=>x.id===i.id);return p?`<div class="flex gap-3 items-center bg-neutral-50 rounded-xl p-2"><div class="w-14 h-14 rounded-lg overflow-hidden shrink-0">${img(pc(p,i.c),'text-2xl')}</div>
 <div class="flex-1 min-w-0 text-sm"><b class="block truncate">${esc(p.name)}</b><span class="text-xs text-neutral-500">${optL(p)} ${esc(i.s)}${i.c?' · '+esc(i.c):''} · ${n(fp(p)*i.q)} ETB</span></div>
 <div class="flex items-center gap-2 text-sm font-bold"><button onclick="qty(${k},-1)">−</button>${i.q}<button onclick="qty(${k},1)">+</button></div></div>`:''}).join("")||'<p class="text-center text-neutral-500 py-10">Your bag is empty</p>'}</div>
 <div class="p-4 border-t space-y-2">
@@ -257,7 +258,7 @@ async function loadAll(){
   const t=s.data;
   S={tg:t.tg||"Dagiz32",hero:t.hero||"",banner:t.banner||"",flash:t.flash||"",flashEnd:Date.parse(t.flash_end)||Date.now(),note:t.note||"",free:t.free||0,
      about:t.about||"",phone:t.phone||"",url:t.url||"",addr:t.addr||"",hours:t.hours||"",
-     products:p.data.map(x=>({id:x.id,name:x.name,cat:x.cat,price:x.price,disc:x.disc,sizes:x.sizes,colors:x.colors,stock:x.stock,qty:x.qty,best:x.best,desc:x.descr,img:x.img})),
+     products:p.data.map(x=>({id:x.id,name:x.name,cat:x.cat,price:x.price,disc:x.disc,sizes:x.sizes,colors:x.colors,color_imgs:x.color_imgs||{},stock:x.stock,qty:x.qty,best:x.best,desc:x.descr,img:x.img})),
      blog:(b.data||[]).map(x=>({id:x.id,title:x.title,text:x.body,img:x.img,date:new Date(x.created_at).toLocaleDateString()}))};
 }
 (async()=>{
